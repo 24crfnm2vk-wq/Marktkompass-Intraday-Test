@@ -39,6 +39,7 @@ jobs:
           if (health.ok !== true || health.mode !== "read-only") throw new Error("Test-Worker ist nicht im Nur-Lese-Modus.");
           if (history.available !== true || !Array.isArray(history.points) || history.points.length < 30) throw new Error("Gemeinsame ACWI-/VIX-Verlaufsdaten fehlen oder sind unvollständig.");
           if (typeof history.latestDate !== "string") throw new Error("Letztes ACWI-Datum fehlt.");
+          if (history.latestDate !== status.date) throw new Error("Status- und Chart-Datenstand stimmen nicht überein: " + status.date + " / " + history.latestDate);
           if (candidate.version !== "intraday-vix-test-candidate-v1" || typeof candidate.available !== "boolean") throw new Error("Intraday-Antwort hat ein unerwartetes Format.");
           if (candidate.available && (!(Number(candidate.vix) > 0) || !Number.isFinite(Date.parse(candidate.timestamp)))) throw new Error("Intraday-Messpunkt ist ungültig.");
           if (status.version !== "V25.1.0" || typeof status.date !== "string" || !(Number(status.acwi) > 0) || !(Number(status.sma200) > 0) || !(Number(status.vix) > 0)) throw new Error("Veröffentlichter V25.1.0-Status ist unvollständig.");
