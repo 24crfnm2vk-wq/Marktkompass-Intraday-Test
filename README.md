@@ -1,6 +1,6 @@
 # Marktkompass – isolierte Intraday-Testseite
 
-Dieses Repository ist ausschließlich für eine getrennte Online-Testseite vorgesehen.
+Dieses Repository ist ausschließlich für eine getrennte Online-Testseite vorgesehen. Die veröffentlichte Testansicht ist eine reine Leseansicht; automatische ACWI-/VIX-Datenübernahme und V25.1.0-Neuberechnung sind hier nicht aktiv.
 
 - Keine produktiven Marktkompass-Berechnungen und keine Änderung an V25.1.0.
 - Der veröffentlichte Marktstatus wird separat angezeigt.

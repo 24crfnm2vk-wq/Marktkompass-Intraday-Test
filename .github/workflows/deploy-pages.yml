@@ -19,6 +19,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Test-Worker und Statusdaten prüfen
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile } from "node:fs/promises";
+          const base = "https://marktkompass-intraday-test.24crfnm2vk.workers.dev";
+          const allowedOrigin = "https://24crfnm2vk-wq.github.io";
+          async function get(path) {
+            const response = await fetch(base + path + "?test=" + Date.now(), { cache: "no-store" });
+            if (!response.ok) throw new Error(path + " HTTP " + response.status);
+            if (response.headers.get("access-control-allow-origin") !== allowedOrigin) throw new Error(path + " CORS-Freigabe fehlt oder ist falsch.");
+            return response.json();
+          }
+          const [health, history, candidate] = await Promise.all([
+            get("/health"), get("/chart-history"), get("/intraday-candidate")
+          ]);
+          const status = JSON.parse(await readFile("status.json", "utf8"));
+          if (health.ok !== true || health.mode !== "read-only") throw new Error("Test-Worker ist nicht im Nur-Lese-Modus.");
+          if (history.available !== true || !Array.isArray(history.points) || history.points.length < 30) throw new Error("Gemeinsame ACWI-/VIX-Verlaufsdaten fehlen oder sind unvollständig.");
+          if (typeof history.latestDate !== "string") throw new Error("Letztes ACWI-Datum fehlt.");
+          if (candidate.version !== "intraday-vix-test-candidate-v1" || typeof candidate.available !== "boolean") throw new Error("Intraday-Antwort hat ein unerwartetes Format.");
+          if (candidate.available && (!(Number(candidate.vix) > 0) || !Number.isFinite(Date.parse(candidate.timestamp)))) throw new Error("Intraday-Messpunkt ist ungültig.");
+          if (status.version !== "V25.1.0" || typeof status.date !== "string" || !(Number(status.acwi) > 0) || !(Number(status.sma200) > 0) || !(Number(status.vix) > 0)) throw new Error("Veröffentlichter V25.1.0-Status ist unvollständig.");
+          console.log("Worker: OK / read-only");
+          console.log("Chartpunkte:", history.points.length, "| letzter ACWI-Datenstand:", history.latestDate);
+          console.log("Intraday:", candidate.available ? "gültiger Messpunkt" : "derzeit nicht verfügbar – regulärer Status bleibt nutzbar");
+          console.log("Statusdatei:", status.version, status.date);
+          NODE
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:

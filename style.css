@@ -68,3 +68,10 @@ body{line-height:1.45}
 
 
 .test-note { margin: 0 0 16px; padding: 8px 10px; border-left: 3px solid #7652a5; background: #f6f2fa; color: #514263; font-size: 13px; }
+
+
+/* Verstärkte Lesbarkeit der gemeinsamen Trendgrafik */
+.chart-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px;font-size:.82rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{display:inline-block;width:20px;height:3px;border-radius:2px}
+.chart-legend .legend-intraday{width:10px;height:10px;border-radius:50%;background:#7652a5}

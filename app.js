@@ -128,16 +128,16 @@ function renderMarketTrendChart(history, candidate, regularVix, statusDate) {
   return '<div class="card market-trend-card"><b>Marktverlauf – letzte '+points.length+' gemeinsame Handelstage</b>'+
     '<svg class="vix-chart market-chart" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Gemeinsame Zeitachse für MSCI ACWI, SMA200 und VIX mit getrennten Werteskalen">'+
     grid+weeklyMarkers.join("")+
-    '<path d="'+path("acwi",yAcwi)+'" fill="none" stroke="#2878b5" stroke-width="2.6" stroke-linejoin="round"/>'+
-    '<path d="'+path("sma200",yAcwi)+'" fill="none" stroke="#d28b22" stroke-width="2.2" stroke-dasharray="6 4" stroke-linejoin="round"/>'+
-    '<path d="'+path("vix",yVix)+'" fill="none" stroke="#555" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<path d="'+path("acwi",yAcwi)+'" fill="none" stroke="#123b67" stroke-width="3.0" stroke-linejoin="round"/>'+
+    '<path d="'+path("sma200",yAcwi)+'" fill="none" stroke="#e07b18" stroke-width="2.7" stroke-dasharray="6 4" stroke-linejoin="round"/>'+
+    '<path d="'+path("vix",yVix)+'" fill="none" stroke="#8b1e2d" stroke-width="2.8" stroke-linejoin="round"/>'+
     intradayMark+
     '<text x="'+left+'" y="'+(height-14)+'" font-size="11" fill="#555">'+fmtDate(minTime)+'</text>'+
     '<text x="'+(width-right)+'" y="'+(height-14)+'" text-anchor="end" font-size="11" fill="#555">'+endLabel+'</text>'+
-    '<text x="14" y="'+(top+plotHeight/2)+'" transform="rotate(-90 14 '+(top+plotHeight/2)+')" font-size="11" fill="#2878b5">ACWI / SMA200 – Punkte</text>'+
-    '<text x="'+(width-10)+'" y="'+(top+plotHeight/2)+'" transform="rotate(90 '+(width-10)+' '+(top+plotHeight/2)+')" font-size="11" fill="#555">VIX – Punkte</text>'+
+    '<text x="14" y="'+(top+plotHeight/2)+'" transform="rotate(-90 14 '+(top+plotHeight/2)+')" font-size="11" fill="#123b67">ACWI / SMA200 – Punkte</text>'+
+    '<text x="'+(width-10)+'" y="'+(top+plotHeight/2)+'" transform="rotate(90 '+(width-10)+' '+(top+plotHeight/2)+')" font-size="11" fill="#8b1e2d">VIX – Punkte</text>'+
     '</svg>'+
-    '<div class="chart-legend"><span><i style="background:#2878b5"></i>MSCI ACWI</span><span><i style="background:#d28b22"></i>SMA200</span><span><i style="background:#555"></i>VIX regulär</span><span><i class="legend-intraday"></i>VIX Intraday</span></div>'+
+    '<div class="chart-legend"><span><i style="background:#123b67"></i>MSCI ACWI</span><span><i style="background:#e07b18"></i>SMA200</span><span><i style="background:#8b1e2d"></i>VIX regulär</span><span><i class="legend-intraday"></i>VIX Intraday</span></div>'+
     '<small>ACWI und SMA200 verwenden dieselbe linke Skala. Der VIX verwendet eine eigene rechte Skala. Die senkrechten Markierungen gliedern die Zeitachse in 7-Tage-Abschnitte.</small></div>';
 }
 
