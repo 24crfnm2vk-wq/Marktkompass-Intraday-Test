@@ -12,6 +12,26 @@ const CHART_HISTORY_CACHE_TTL_SECONDS = 15 * 60;
 const INTRADAY_COOLDOWN_MS = 15 * 60 * 1000;
 const INTRADAY_CACHE_TTL_SECONDS = 15 * 60;
 
+const FETCH_TIMEOUT_MS = 12 * 1000;
+
+async function fetchWithTimeout(input, init = {}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await globalThis.fetch(input, { ...init, signal: controller.signal });
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      const host = (() => {
+        try { return new URL(input).hostname; } catch { return "unbekannte Datenquelle"; }
+      })();
+      throw new Error(`Zeitüberschreitung beim Abruf von ${host} nach ${FETCH_TIMEOUT_MS / 1000} Sekunden.`);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -202,7 +222,7 @@ async function getIntradayMarketState(env) {
 
   const latestAcwiDate = [...acwiDates.keys()].sort().at(-1);
 
-  const statusResponse = await fetch(PUBLIC_STATUS_URL, { cache: "no-store" });
+  const statusResponse = await fetchWithTimeout(PUBLIC_STATUS_URL, { cache: "no-store" });
   if (!statusResponse.ok) {
     throw new Error("Der veröffentlichte Datenstand ist nicht abrufbar; Intraday bleibt gesperrt.");
   }
@@ -438,7 +458,7 @@ async function fetchIntradayVixCandidate(acwiDate) {
   if (!isValidIsoDate(acwiDate)) {
     throw new Error("Das aktuelle ACWI-Datum für die Intraday-Zuordnung ist ungültig.");
   }
-  const response = await fetch("https://feargreedchart.com/api/?action=all", {
+  const response = await fetchWithTimeout("https://feargreedchart.com/api/?action=all", {
     headers: { "Accept": "application/json" }
   });
 
@@ -495,7 +515,7 @@ async function fetchIntradayVixCandidate(acwiDate) {
 async function githubGetFilesWithSha(env, paths) {
   const jwt = await createGitHubAppJwt(env);
   const installation = await findInstallation(jwt);
-  const tokenResponse = await fetch(
+  const tokenResponse = await fetchWithTimeout(
     `${GITHUB_API}/app/installations/${installation.id}/access_tokens`,
     {
       method: "POST",
@@ -512,7 +532,7 @@ async function githubGetFilesWithSha(env, paths) {
   if (!tokenResponse.ok) throw new Error(`GitHub-Token konnte nicht erzeugt werden (${tokenResponse.status}).`);
   const token = (await tokenResponse.json()).token;
   return Promise.all(paths.map(async path => {
-    const response = await fetch(`${GITHUB_API}/repos/${OWNER}/${REPO}/contents/${path}`, {
+    const response = await fetchWithTimeout(`${GITHUB_API}/repos/${OWNER}/${REPO}/contents/${path}`, {
       headers: {
         "Authorization": `Bearer ${token}`,
         "Accept": "application/vnd.github+json",
@@ -558,7 +578,7 @@ async function githubRequest(env, path, options = {}) {
   const jwt = await createGitHubAppJwt(env);
   const installation = await findInstallation(jwt);
 
-  const tokenResponse = await fetch(
+  const tokenResponse = await fetchWithTimeout(
     `${GITHUB_API}/app/installations/${installation.id}/access_tokens`,
     {
       method: "POST",
@@ -580,7 +600,7 @@ async function githubRequest(env, path, options = {}) {
 
   const token = (await tokenResponse.json()).token;
 
-  return fetch(`${GITHUB_API}${path}`, {
+  return fetchWithTimeout(`${GITHUB_API}${path}`, {
     ...options,
     headers: {
       "Authorization": `Bearer ${token}`,
@@ -594,7 +614,7 @@ async function githubRequest(env, path, options = {}) {
 }
 
 async function findInstallation(jwt) {
-  const response = await fetch(`${GITHUB_API}/app/installations`, {
+  const response = await fetchWithTimeout(`${GITHUB_API}/app/installations`, {
     headers: {
       "Authorization": `Bearer ${jwt}`,
       "Accept": "application/vnd.github+json",
