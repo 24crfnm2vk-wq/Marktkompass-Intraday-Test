@@ -121,8 +121,10 @@ export default {
       return json({
         version: "intraday-vix-test-candidate-v1",
         available: false,
-        error: error instanceof Error ? error.message : String(error)
-      }, 500);
+        error: error instanceof Error ? error.message : String(error),
+        sourceUnavailable: true,
+        mode: "read-only-test"
+      });
     }
   }
 };
